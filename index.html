@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TAI LUNG | Wholesale Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- مكتبة تصدير واستيراد الإكسيل -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="logo">
+            <h2>TAI LUNG</h2>
+            <span>Wholesale Factory</span>
+        </div>
+        <nav>
+            <a href="#" class="active" onclick="app.switchPage('dashboard')">الرئيسية</a>
+            <a href="#" onclick="app.switchPage('orders')">إدارة الأوردرات</a>
+            <a href="#" onclick="app.switchPage('customers')">حسابات العملاء</a>
+            <a href="#" onclick="app.switchPage('returns')">المرتجعات</a>
+            <a href="#" onclick="app.switchPage('finance')">الماليات والتقارير</a>
+        </nav>
+        <div class="bottom-actions">
+            <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">نسخة احتياطية (Excel)</p>
+            <button onclick="app.exportExcel()" class="btn-outline excel-btn">تصدير Excel 📊</button>
+            <label class="btn-outline excel-btn" style="cursor: pointer; display: block; text-align: center; margin-top: 10px;">
+                استيراد Excel 📥
+                <input type="file" id="importExcel" accept=".xlsx, .xls" style="display: none;" onchange="app.importExcel(event)">
+            </label>
+            <hr style="margin: 15px 0; border: 0; border-top: 1px solid var(--border-color);">
+            <button onclick="app.exportJSON()" class="btn-outline text-btn">تصدير JSON الدقيق</button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header>
+            <div class="search-bar">
+                <input type="text" placeholder="بحث برقم الأوردر، اسم العميل، أو الهاتف...">
+            </div>
+            <div class="header-actions">
+                <button onclick="app.printCurrentPage()" class="icon-btn print-btn" title="طباعة الصفحة الحالية">🖨️ طباعة</button>
+                <button onclick="app.toggleTheme()" class="icon-btn" title="تغيير المظهر">🌙</button>
+                <div class="user-profile">TAI LUNG Admin</div>
+            </div>
+        </header>
+
+        <div id="toast" class="toast"></div>
+
+        <!-- الرئيسية -->
+        <div id="dashboard" class="page active">
+            <div class="page-header">
+                <h1>لوحة القيادة (Dashboard)</h1>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card"><h3>إجمالي المبيعات</h3><p id="total-sales">0 ج.م</p></div>
+                <div class="stat-card"><h3>إجمالي المحصل</h3><p id="total-paid" style="color: #27ae60;">0 ج.م</p></div>
+                <div class="stat-card"><h3>المديونيات (المتبقي)</h3><p id="total-due" style="color: #e74c3c;">0 ج.م</p></div>
+                <div class="stat-card"><h3>قيمة المرتجعات</h3><p id="total-returns" style="color: #f39c12;">0 ج.م</p></div>
+                <div class="stat-card"><h3>صافي المبيعات (بعد المرتجع)</h3><p id="net-sales">0 ج.م</p></div>
+                <div class="stat-card"><h3>إجمالي عدد الأوردرات</h3><p id="total-orders">0</p></div>
+            </div>
+        </div>
+
+        <!-- الأوردرات -->
+        <div id="orders" class="page">
+            <div class="page-header">
+                <h1>إدارة الأوردرات</h1>
+                <button class="btn-primary" onclick="orders.openModal()">+ أوردر جديد</button>
+            </div>
+            <div class="table-container">
+                <table id="orders-table">
+                    <thead>
+                        <tr>
+                            <th>رقم الأوردر</th>
+                            <th>التاريخ</th>
+                            <th>العميل</th>
+                            <th>الإجمالي</th>
+                            <th>المدفوع</th>
+                            <th>المتبقي</th>
+                            <th>الحالة</th>
+                            <th>ملاحظات</th>
+                            <th class="no-print">إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- العملاء -->
+        <div id="customers" class="page">
+            <div class="page-header">
+                <h1>حسابات العملاء (تلقائي)</h1>
+            </div>
+            <div class="table-container">
+                <table id="customers-table">
+                    <thead>
+                        <tr>
+                            <th>اسم العميل</th>
+                            <th>رقم الهاتف</th>
+                            <th>إجمالي المسحوبات</th>
+                            <th>إجمالي المرتجعات</th>
+                            <th>صافي الحساب</th>
+                            <th>إجمالي المدفوع</th>
+                            <th>المديونية الحالية</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- المرتجعات -->
+        <div id="returns" class="page">
+            <div class="page-header">
+                <h1>سجل المرتجعات</h1>
+                <button class="btn-primary" onclick="returnsApp.openModal()" style="background: #e74c3c;">+ تسجيل مرتجع</button>
+            </div>
+            <div class="table-container">
+                <table id="returns-table">
+                    <thead>
+                        <tr>
+                            <th>رقم المرتجع</th>
+                            <th>التاريخ</th>
+                            <th>العميل</th>
+                            <th>الموديلات المرتجعة</th>
+                            <th>قيمة المرتجع</th>
+                            <th>سبب الإرجاع / ملاحظات</th>
+                            <th class="no-print">إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- مودال إضافة أوردر -->
+        <div id="order-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>تسجيل أوردر جديد - TAI LUNG</h2>
+                    <span class="close" onclick="orders.closeModal()">&times;</span>
+                </div>
+                <div class="modal-body">
+                    <form id="order-form" onsubmit="orders.saveOrder(event)">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>اسم العميل</label>
+                                <input type="text" id="order-customer" required>
+                            </div>
+                            <div class="form-group">
+                                <label>رقم الهاتف</label>
+                                <input type="text" id="order-phone" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>تفاصيل الموديلات والكميات</label>
+                            <input type="text" id="order-products" placeholder="مثال: 50 قطعة موديل 204، 30 قطعة موديل 105" required>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>إجمالي الفاتورة (ج.م)</label>
+                                <input type="number" id="order-total" required>
+                            </div>
+                            <div class="form-group">
+                                <label>المدفوع نقداً (ج.م)</label>
+                                <input type="number" id="order-paid" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>حالة الأوردر</label>
+                            <select id="order-status">
+                                <option value="جاري التجهيز بالمصنع">جاري التجهيز بالمصنع</option>
+                                <option value="مع شركة الشحن">مع شركة الشحن</option>
+                                <option value="تم التسليم للعميل">تم التسليم للعميل</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>ملاحظات (تظهر في الفاتورة)</label>
+                            <textarea id="order-notes" rows="3" placeholder="أي تفاصيل إضافية حول الشحن، الخصومات، أو مواعيد التسليم..."></textarea>
+                        </div>
+                        <button type="submit" class="btn-primary w-100">حفظ الأوردر وتحديث الحسابات</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- مودال إضافة مرتجع -->
+        <div id="return-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>تسجيل مرتجع جديد</h2>
+                    <span class="close" onclick="returnsApp.closeModal()">&times;</span>
+                </div>
+                <div class="modal-body">
+                    <form id="return-form" onsubmit="returnsApp.saveReturn(event)">
+                        <div class="form-group">
+                            <label>اسم العميل (يجب أن يتطابق مع الأوردر لخصم الحساب)</label>
+                            <input type="text" id="return-customer" required>
+                        </div>
+                        <div class="form-group">
+                            <label>الموديلات المرتجعة والكمية</label>
+                            <input type="text" id="return-products" required>
+                        </div>
+                        <div class="form-group">
+                            <label>قيمة المرتجع المالية (ج.م)</label>
+                            <input type="number" id="return-total" required>
+                        </div>
+                        <div class="form-group">
+                            <label>سبب الإرجاع وملاحظات</label>
+                            <textarea id="return-notes" rows="3" placeholder="مثال: عيب صناعة، مقاسات غير مطلوبة..."></textarea>
+                        </div>
+                        <button type="submit" class="btn-primary w-100" style="background: #e74c3c;">حفظ المرتجع وخصم من مديونية العميل</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script src="app.js"></script>
+    <script src="orders.js"></script>
+    <script src="customers.js"></script>
+    <script src="returns.js"></script>
+</body>
+</html>

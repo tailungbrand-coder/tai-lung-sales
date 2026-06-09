@@ -1,0 +1,94 @@
+:root {
+    --bg-color: #f8f9fa;
+    --sidebar-bg: #ffffff;
+    --text-color: #2c3e50;
+    --text-muted: #7f8c8d;
+    --primary-color: #2c3e50;
+    --accent-color: #d4af37; /* لمسة ذهبية لعلامة Tai Lung */
+    --border-color: #e9ecef;
+    --card-bg: rgba(255, 255, 255, 0.9);
+    --shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
+    --glass-border: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+[data-theme="dark"] {
+    --bg-color: #0f1115;
+    --sidebar-bg: #1a1d24;
+    --text-color: #f1f2f6;
+    --text-muted: #a4b0be;
+    --primary-color: #d4af37;
+    --border-color: #2f3542;
+    --card-bg: rgba(26, 29, 36, 0.9);
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    --glass-border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tajawal', sans-serif; transition: background-color 0.3s, color 0.3s; }
+
+body { display: flex; height: 100vh; background-color: var(--bg-color); color: var(--text-color); overflow: hidden; }
+
+/* Sidebar */
+.sidebar { width: 280px; background: var(--sidebar-bg); border-left: 1px solid var(--border-color); display: flex; flex-direction: column; padding: 30px 20px; box-shadow: var(--shadow); z-index: 10; }
+.logo h2 { font-size: 28px; font-weight: 700; color: var(--accent-color); letter-spacing: 2px; }
+.logo span { color: var(--text-muted); font-size: 14px; margin-bottom: 40px; display: block; }
+nav a { text-decoration: none; color: var(--text-color); padding: 14px 20px; margin-bottom: 8px; border-radius: 12px; font-weight: 500; display: block; transition: all 0.3s ease; }
+nav a:hover, nav a.active { background: var(--primary-color); color: #fff; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+.bottom-actions { margin-top: auto; }
+
+/* Main Content */
+.main-content { flex: 1; padding: 30px 40px; overflow-y: auto; }
+header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
+.search-bar input { padding: 12px 20px; border-radius: 30px; border: 1px solid var(--border-color); width: 350px; background: var(--sidebar-bg); color: var(--text-color); outline: none; box-shadow: var(--shadow); }
+.header-actions { display: flex; gap: 15px; align-items: center; }
+.icon-btn { background: var(--card-bg); border: 1px solid var(--border-color); padding: 10px 15px; border-radius: 12px; cursor: pointer; color: var(--text-color); box-shadow: var(--shadow); font-weight: bold; }
+.user-profile { font-weight: bold; background: var(--primary-color); color: #fff; padding: 10px 20px; border-radius: 30px; }
+.page-header { display: flex; justify-content: space-between; margin-bottom: 30px; }
+
+/* Stats & Tables */
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+.stat-card { background: var(--card-bg); backdrop-filter: blur(10px); padding: 30px; border-radius: 20px; border: var(--glass-border); box-shadow: var(--shadow); }
+.stat-card h3 { font-size: 15px; color: var(--text-muted); margin-bottom: 10px; font-weight: 500;}
+.stat-card p { font-size: 26px; font-weight: 700; }
+.table-container { background: var(--card-bg); border-radius: 20px; padding: 20px; box-shadow: var(--shadow); overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; text-align: right; white-space: nowrap; }
+th { color: var(--text-muted); padding: 15px; border-bottom: 1px solid var(--border-color); font-weight: 500; }
+td { padding: 15px; border-bottom: 1px solid var(--border-color); }
+
+/* Form & Buttons */
+.btn-primary { background: var(--primary-color); color: #fff; padding: 12px 24px; border: none; border-radius: 12px; cursor: pointer; font-weight: bold; box-shadow: var(--shadow); }
+.btn-outline { background: transparent; border: 1px solid var(--primary-color); color: var(--primary-color); padding: 10px 20px; border-radius: 12px; cursor: pointer; width: 100%; font-weight: bold;}
+.excel-btn { border-color: #27ae60; color: #27ae60; }
+.excel-btn:hover { background: #27ae60; color: #fff; }
+.form-group { margin-bottom: 15px; }
+.form-group label { display: block; margin-bottom: 8px; color: var(--text-muted); font-size: 14px;}
+.form-group input, .form-group select, .form-group textarea { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--sidebar-bg); color: var(--text-color); outline: none; font-family: inherit; resize: vertical; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+.w-100 { width: 100%; }
+
+/* Modal */
+.modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(5px); z-index: 100; justify-content: center; align-items: center; }
+.modal-content { background: var(--sidebar-bg); padding: 30px; border-radius: 20px; width: 600px; max-width: 95%; box-shadow: 0 20px 50px rgba(0,0,0,0.2); max-height: 90vh; overflow-y: auto;}
+.modal-header { display: flex; justify-content: space-between; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;}
+.close { cursor: pointer; font-size: 24px; font-weight: bold; color: #e74c3c; }
+
+/* Badges */
+.badge { padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+.badge.prep { background: #fff3e0; color: #e67e22; }
+.badge.shipping { background: #e3f2fd; color: #3498db; }
+.badge.delivered { background: #e8f5e9; color: #27ae60; }
+
+.toast { position: fixed; top: 20px; right: -350px; background: var(--primary-color); color: white; padding: 15px 25px; border-radius: 10px; box-shadow: var(--shadow); transition: right 0.4s ease; z-index: 1000; font-weight: bold;}
+.page { display: none; animation: fadeIn 0.4s ease; }
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* إعدادات الطباعة الاحترافية */
+@media print {
+    body { background: white; color: black; height: auto; overflow: visible;}
+    .sidebar, .header-actions, .search-bar, .modal, .btn-primary, .no-print, .bottom-actions { display: none !important; }
+    .main-content { padding: 0; margin: 0; width: 100%; }
+    .stat-card, .table-container { box-shadow: none; border: 1px solid #000; break-inside: avoid; }
+    table { width: 100%; border: 1px solid #000; }
+    th, td { border: 1px solid #000; padding: 8px; font-size: 12px; color: black !important;}
+    h1::before { content: "TAI LUNG Wholesale - "; }
+}
